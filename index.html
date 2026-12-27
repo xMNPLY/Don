@@ -441,6 +441,24 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
 #pass{background:#061538;z-index:965;flex-direction:column;gap:16px;text-align:center}
 .card-face.crowned{outline:3px solid #ffd23f}
 .card-face.crowned::before{content:'👑';position:absolute;top:-13px;left:35%;font-size:16px}
+/* ===== Lobby layout ===== */
+.lobby-in{gap:16px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:440px;margin:4px auto}
+.mode{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;text-align:left;padding:10px 12px;min-height:60px}
+.mode span{grid-row:span 2;font-size:26px}
+.mode b{font-weight:400;font-size:15px;line-height:1.1}
+.mode small{font:600 11px system-ui;opacity:.9;text-shadow:none}
+.tables-head{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;max-width:440px;margin:6px auto -8px}
+.tables-head h2{margin:0;font:400 20px var(--game);text-shadow:0 3px 0 #0a2a66}
+.twist{display:flex;align-items:center;gap:8px;min-height:40px;background:none;border:0;color:#fff;font:700 13px system-ui;cursor:pointer}
+.twist i{width:42px;height:24px;border-radius:99px;background:#061538;border:2px solid #7cc4ff;position:relative}
+.twist i::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.twist[aria-pressed=true] i{background:#37ad17}
+.twist[aria-pressed=true] i::after{left:20px}
+@media (min-width:900px){
+  .modes{max-width:1050px;grid-template-columns:repeat(4,1fr)}
+  .tables-head{max-width:1050px}
+}
   </style>
 </head>
 <body>
@@ -583,11 +601,13 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
         <div class="wallet"><span data-gem></span><span id="gems">0</span></div>
       </div>
       <div class="logo"><b>Don</b><small>13 · CARD · CLUB</small></div>
-      <button type="button" class="btn friends" id="btnFriends">👥 Play with friends</button>
-      <button type="button" class="btn friends" id="btnCup">🏆 Don Cup</button>
-      <button type="button" class="btn friends" id="btnPass">📱 Pass and play</button>
-      <button type="button" class="btn friends" id="btnDeal">📅 Daily deal</button>
-      <button type="button" class="btn friends" id="btnTwist"></button>
+      <div class="modes">
+        <button type="button" class="btn mode" id="btnFriends"><span>👥</span><b>Friends</b><small>Play online</small></button>
+        <button type="button" class="btn mode" id="btnPass"><span>📱</span><b>Pass and play</b><small>One phone</small></button>
+        <button type="button" class="btn mode" id="btnDeal"><span>📅</span><b>Daily deal</b><small>Same cards for all</small></button>
+        <button type="button" class="btn mode" id="btnCup"><span>🏆</span><b>Don Cup</b><small>Win 3 in a row</small></button>
+        </div>
+      <div class="tables-head"><h2>Choose a table</h2><button type="button" id="btnTwist" class="twist"></button></div>
       <div class="tables" id="tables"></div>
     </div>
     <nav class="navbar">
@@ -2667,7 +2687,9 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
         if (room) friendsPanel(room);
         else resume();
         $('btnCup').addEventListener('click', startCup);
-        const label = () => { $('btnTwist').textContent = profile.classic ? '🃏 Classic rules (no twists)' : '✨ Table twists: on'; };
+        const label = () => { const on = !profile.classic;
+          $('btnTwist').innerHTML = `Table twists <i></i>`;
+          $('btnTwist').setAttribute('aria-pressed', String(on)); };
         label();
         $('btnTwist').addEventListener('click', () => { profile.classic = !profile.classic; save(); label(); renderLobby(); });
         $('btnHint').addEventListener('click', giveHint);
