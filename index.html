@@ -415,6 +415,19 @@ body{background:radial-gradient(ellipse at 50% 35%,#1d5fb8,#0b2458 55%,#040c22) 
 .tracker s{opacity:.3}
 body.cb .card-face[data-card-id$="diamonds"]{color:#1565c0}
 body.cb .card-face[data-card-id$="clubs"]{color:#157a35}
+/* ===== Desktop ===== */
+@media (min-width:900px){
+  .lobby-in{max-width:1100px}
+  .tables{flex-wrap:wrap;justify-content:center;overflow:visible;padding:6px 0 12px;margin:0 0 auto!important}
+  .tcard{flex:0 0 200px}
+  .friends{min-width:280px}
+}
+@media (min-width:900px) and (min-height:600px){
+  :root{--cw:clamp(66px,10vh,100px);--tw:clamp(60px,9vh,92px)}
+  .app-shell{max-width:1100px}
+}
+@media (hover:hover){.btn:hover,.play-btn:hover,.nav:hover,.item:hover{filter:brightness(1.12)}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
   </style>
 </head>
 <body>
@@ -3017,6 +3030,27 @@ body.cb .card-face[data-card-id$="clubs"]{color:#157a35}
         }
         modal.classList.remove('hidden');
       }
+
+      // Keyboard: arrows choose a playable card, Enter or Space plays it, Esc closes windows
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (net && !net.started) leaveNet();
+          for (const id of ['menuModal', 'rulesModal', 'panelModal', 'forfeitModal']) $(id).classList.add('hidden');
+          return;
+        }
+        const covered = document.querySelector('.modal-backdrop:not(.hidden), .lobby:not(.hidden), .versus');
+        if (covered || !isHumanTurn() || /INPUT|SELECT|BUTTON/.test(e.target.tagName)) return;
+        const legal = state.hands.south.filter((c) => isCardLegal('south', c));
+        const at = legal.findIndex((c) => c.id === selectedCardId);
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          const step = e.key === 'ArrowRight' ? 1 : -1;
+          selectedCardId = legal[at < 0 ? 0 : (at + step + legal.length) % legal.length].id;
+          renderHandSouth();
+        } else if ((e.key === 'Enter' || e.key === ' ') && at >= 0) {
+          onSouthCardClick(legal[at]);
+        } else return;
+        e.preventDefault();
+      });
 
       function boot() {
         bindControls();
