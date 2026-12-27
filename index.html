@@ -428,6 +428,19 @@ body.cb .card-face[data-card-id$="clubs"]{color:#157a35}
 }
 @media (hover:hover){.btn:hover,.play-btn:hover,.nav:hover,.item:hover{filter:brightness(1.12)}}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* ===== Textures ===== */
+:root{--fibre:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27160%27%3E%3Cfilter%20id%3D%27f%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.75%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%200%200%200%200%201%200%200%200%200%201%200.9%200%200%200%20-0.36%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E");--shade:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27160%27%3E%3Cfilter%20id%3D%27f%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.55%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200.9%200%200%200%20-0.34%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E");
+  --grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27300%27%20height%3D%27120%27%3E%3Cfilter%20id%3D%27f%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.008%20.16%27%20numOctaves%3D%274%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%200%200%200%200%200%200%200%200%200%200%202.2%200%200%200%20-0.85%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E");--shine:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27300%27%20height%3D%27120%27%3E%3Cfilter%20id%3D%27f%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.012%20.3%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%200%200%200%200%201%200%200%200%200%201%201.4%200%200%200%20-0.62%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E")}
+.felt{background:var(--fibre),var(--shade),radial-gradient(ellipse at 50% 46%,var(--f1,#17805a) 0%,var(--fm,#0e5d42) 48%,var(--f2,#063425) 100%)}
+.felt-table{background:var(--grain),var(--shine),linear-gradient(180deg,#a65a28,#63290d 45%,#8a4218 80%,#401a06)}
+.card-face{background:var(--shade),repeating-linear-gradient(0deg,rgba(120,95,50,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,95,50,.05) 0 1px,transparent 1px 3px),linear-gradient(150deg,#fffefb,#fbf5e6 60%,#ecdfc2)}
+.mini-back{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2710%27%20height%3D%2710%27%3E%3Cpath%20d%3D%27M5%200L10%205%205%2010%200%205Z%27%20fill%3D%27none%27%20stroke%3D%27%23f6d77a%27%20stroke-opacity%3D%27.55%27/%3E%3Ccircle%20cx%3D%275%27%20cy%3D%275%27%20r%3D%271.2%27%20fill%3D%27%23f6d77a%27/%3E%3C/svg%3E") center/8px 8px,var(--back,#7c1528)}
+.tart{height:auto;aspect-ratio:200/118;border-radius:18px;border:3px solid #e9bd5b;background:none;overflow:hidden}
+.tart svg{display:block;width:100%;height:100%}
+body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
+#pass{background:#061538;z-index:965;flex-direction:column;gap:16px;text-align:center}
+.card-face.crowned{outline:3px solid #ffd23f}
+.card-face.crowned::before{content:'👑';position:absolute;top:-13px;left:35%;font-size:16px}
   </style>
 </head>
 <body>
@@ -450,6 +463,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <div class="statusline">
       <span id="roundBadge" class="chip">R1/2</span>
       <span id="streakBadge" class="chip hot hidden">Hot Hand</span>
+      <span id="twistChip" class="chip hidden"></span>
       <span id="eventBeat" class="beat-text" aria-live="polite">Shuffling deck...</span>
       <span id="turnPrompt">Waiting</span>
       <button id="btnEnableSound" type="button" class="chip">🔈 Sound</button>
@@ -498,7 +512,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         <div class="trump-sub">Check your hand below. Trick 1 must open with a trump.</div>
         <div id="trumpButtons" class="trump-grid"></div>
       </div>
-      <div class="hand-header"><span id="handHint"></span></div>
+      <div class="hand-header"><button type="button" id="btnHint" class="chip hidden">💡 Hint</button><span id="handHint"></span></div>
       <div id="hand-south" class="hand"></div>
     </section>
   </div>
@@ -517,6 +531,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <label class="setting"><span>Show 9s and 5s still out</span><input type="checkbox" data-pref="tracker"></label>
       <label class="setting"><span>Four-colour suits</span><input type="checkbox" data-pref="cb"></label>
       <label class="setting"><span>Vibration</span><input type="checkbox" data-pref="buzz"></label>
+      <label class="setting"><span>Turn off seasonal themes</span><input type="checkbox" data-pref="noSeason"></label>
       <div class="menu-actions">
         <button id="btnRules" type="button" class="btn">Rules</button>
         <button id="btnTutorial" type="button" class="btn">Tutorial</button>
@@ -569,7 +584,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       </div>
       <div class="logo"><b>Don</b><small>13 · CARD · CLUB</small></div>
       <button type="button" class="btn friends" id="btnFriends">👥 Play with friends</button>
+      <button type="button" class="btn friends" id="btnCup">🏆 Don Cup</button>
+      <button type="button" class="btn friends" id="btnPass">📱 Pass and play</button>
       <button type="button" class="btn friends" id="btnDeal">📅 Daily deal</button>
+      <button type="button" class="btn friends" id="btnTwist"></button>
       <div class="tables" id="tables"></div>
     </div>
     <nav class="navbar">
@@ -637,6 +655,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
             specs: Math.random() < 0.25
           };
           const label = document.querySelector(`#seat-${s} .avatar + span`);
+          cpuStyle[s] = ['Careful', 'Risky', 'Point hoarder'][Math.floor(Math.random() * 3)];
           if (label) label.textContent = cpuNames[s];
         }
       }
@@ -1164,6 +1183,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         const legal = getLegalCards(seat);
         if (legal.length === 0) return null;
         if (legal.length === 1) return legal[0];
+        if (state.twist === 'parlour' && state.trickNumber >= 6 && state.trickNumber <= 8 && state.currentTrick.length) {
+          // computers can't see face-down cards, so they guess high or low
+          const sorted = legal.slice().sort((a, b) => a.rank - b.rank);
+          return Math.random() < 0.5 ? sorted[0] : sorted[sorted.length - 1];
+        }
+        const style = daily ? null : cpuStyle[seat];
+        if (style) return styledCard(seat, legal.slice(), style);
 
         if (state.currentTrick.length === 0) {
           const nonTrump = legal.filter((c) => c.suit !== state.trumpSuit);
@@ -1250,6 +1276,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
           el.appendChild(badge);
         }
         const live = Boolean(isInteractive && isHumanTurn());
+        el.classList.toggle('crowned', card.id === state.crown);
         const legal = live && isCardLegal('south', card);
         el.classList.toggle('card-legal', legal);
         el.classList.toggle('card-dim', live && !legal);
@@ -1257,6 +1284,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       }
 
       function renderHud() {
+        renderTwist();
+        document.body.classList.toggle('hide', Boolean(hot && (state.turnSeat !== 'south' || state.phase === 'dealing' || hot.names.south !== hot.holder)));
         renderTracker();
         for (const [id, val] of [['scoreUs', state.scoreUs], ['scoreThem', state.scoreThem]]) {
           const node = document.getElementById(id);
@@ -1289,7 +1318,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
         const forfeitBtn = document.getElementById('btnForfeit');
         if (forfeitBtn) {
-          const canForfeit = state.round >= 2 && !state.matchOver && !net;
+          const canForfeit = state.round >= 2 && !state.matchOver && !net && !hot;
           forfeitBtn.classList.toggle('hidden', !canForfeit);
         }
 
@@ -1338,7 +1367,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
           const entry = state.currentTrick.find((e) => e.seat === seat);
           if (!entry) { slot.innerHTML = ''; continue; }
           let face = slot.firstElementChild;
-          if (!face || face.dataset.cardId !== entry.card.id) {
+          if (curtain() && seat !== 'south') {
+            slot.innerHTML = '<div class="mini-back" style="width:100%;height:100%"></div>';
+            face = slot.firstElementChild;
+          } else if (!face || face.dataset.cardId !== entry.card.id) {
             slot.innerHTML = '';
             face = createCardFaceEl(entry.card, false);
             slot.appendChild(face);
@@ -1349,7 +1381,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         const ptsEl = document.getElementById('trickPts');
         const pts = trickPoints(state.currentTrick, state.trumpSuit);
         ptsEl.textContent = `${pts} pts`;
-        ptsEl.classList.toggle('hidden', pts === 0);
+        ptsEl.classList.toggle('hidden', pts === 0 || curtain());
       }
 
       function layoutHand() {
@@ -1408,6 +1440,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         } else {
           hintEl.textContent = '';
         }
+        $('btnHint').classList.toggle('hidden', !(state.twist === 'practice' && isHumanTurn()));
       }
 
       function renderTrumpPicker() {
@@ -1526,7 +1559,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         layer.appendChild(flyer);
 
         // Opponents' cards flip face-up in mid-air
-        if (seat !== 'south' && typeof inner.animate === 'function') {
+        if (seat !== 'south' && curtain()) inner.style.transform = 'rotateY(180deg)';
+        else if (seat !== 'south' && typeof inner.animate === 'function') {
           inner.animate([
             { transform: 'rotateY(180deg)' },
             { offset: 0.15, transform: 'rotateY(180deg)' },
@@ -1660,6 +1694,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         renderAll();
 
         state.seen = [];
+        state.streakThem = 0;
+        state.streakUs = 0;
+        state.crown = state.twist === 'hall' ? createDeck()[Math.floor(Math.random() * 52)].id : null;
         const deck = shuffleDeck(createDeck(), daily ? seeded(today()) : Math.random);
         const dealtHands = { south: [], west: [], north: [], east: [] };
         let pitchHolder = 'south';
@@ -1694,12 +1731,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
           const holderText = pitchHolder === 'south' ? 'You hold 2♦!' : `${seatLabel(pitchHolder)} holds 2♦.`;
           setEventBeat(`${holderText} Inspecting hands...`);
 
-          scheduleTimer(() => {
+          let swapped = false;
+          scheduleTimer(function openTrumps() {
             if (state.matchOver) return;
+            if (state.twist === 'kitchen' && !swapped) { swapped = true; return swapCards(openTrumps); }
             state.phase = 'choosing_trump';
             renderAll();
             if (pitchHolder === 'south') {
+              if (needsPass('south')) handover('south', renderAll);
               setEventBeat('Choose your trump suit from the dock below.');
+            } else if (hot && hot.humans.includes(hot.names[pitchHolder])) {
+              handover(pitchHolder, renderAll);
             } else if (isRemote(pitchHolder)) {
               setEventBeat(`${seatLabel(pitchHolder)} holds 2♦ and is choosing trumps…`);
               scheduleTimer(() => { if (state.phase === 'choosing_trump') selectTrump(pitchHolder, chooseBestTrumpForSeat(pitchHolder)); }, 45000);
@@ -1825,6 +1867,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         const pts = cardPoints(card, state.trumpSuit);
         setEventBeat(`${seatLabel(seat)} played ${RANK_LABEL[card.rank]}${SUIT_SYMBOL[card.suit]}${pts > 0 ? ` (${pts} pts!)` : ''}`);
 
+        if (curtain() && seat !== 'south') setEventBeat(`${seatLabel(seat)} played a card face down`);
+
         let finished = false;
         const finalizePlay = () => {
           if (finished) return;
@@ -1860,7 +1904,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
         const winnerEntry = determineTrickWinner(state.currentTrick, state.trumpSuit);
         const winnerSeat = winnerEntry.seat;
-        const pts = trickPoints(state.currentTrick, state.trumpSuit);
+        const pts = trickPoints(state.currentTrick, state.trumpSuit) + twistBonus(winnerSeat);
         state.winningTrickCardId = winnerEntry.card.id;
 
         if (isTeamUs(winnerSeat)) {
@@ -2009,6 +2053,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
           return;
         }
 
+        if (needsPass(seat)) return handover(seat, nextTurn);
         renderAll();
         if (seat === 'south') return;
         if (isRemote(seat)) {
@@ -2049,6 +2094,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       }
 
       function startNewMatch() {
+        state.moments = [];
         state.lost9 = false;
         state.scoreUs = 0;
         state.scoreThem = 0;
@@ -2113,6 +2159,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
           if (activeTable && !state.matchOver && activeTable.entry && !window.confirm(`Leave the table? Your ${activeTable.entry} coin entry is lost.`)) return;
           if (activeTable && !state.matchOver) { profile.run = 0; profile.played += 1; save(); }
           clearSave();
+          if (state.cup) { profile.cupStage = 1; save(); }
           showLobby();
         });
 
@@ -2226,10 +2273,44 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         const mine = AVATARS.find((a) => a.id === profile.avatar).f;
         const faces = { south: mine, ...cpuFaces };
         for (const s of SEATS) document.querySelector(`#seat-${s} .avatar`).innerHTML = faceSvg(faces[s]);
+        const month = new Date().getMonth();
+        const season = !profile.noSeason && { 2: ['#0f7a3d', '#f28c28', '#1b8a4a', '#0a3d20'], 9: ['#d96a12', '#2b0f3a', '#6b2f86', '#1e0a2b'], 11: ['#b3122b', '#0f6b3a', '#14794a', '#052e1c'] }[month];
+        if (season) {
+          root.setProperty('--back', `repeating-linear-gradient(45deg,${season[0]} 0 6px,${season[1]} 6px 12px)`);
+          if (profile.felt === 'table') { root.setProperty('--f1', season[2]); root.setProperty('--fm', season[2]); root.setProperty('--f2', season[3]); }
+        }
+        const icons = season ? { 2: '☘', 9: '🎃', 11: '❄' }[month] : null;
+        document.querySelectorAll('#lobbyBg span').forEach((el, i) => { el.textContent = icons && i % 2 ? icons : ['♠', '♥', '♣', '♦'][i % 4] + '\uFE0E'; });
         $('meFace').innerHTML = faceSvg(mine);
         const duos = document.querySelectorAll('.duo');
         duos[0].innerHTML = faceSvg(faces.south) + faceSvg(faces.north);
         duos[1].innerHTML = faceSvg(faces.west) + faceSvg(faces.east);
+      }
+
+      // One scene per table
+      function tableArt(id) {
+        const card = (x, y, turn, rank, suit) => `<g transform="translate(${x} ${y}) rotate(${turn})"><rect x="-15" y="-21" width="30" height="42" rx="4" fill="#fffaf0" stroke="#8a7a55"/><text y="6" text-anchor="middle" font-size="17" font-weight="900" font-family="Georgia,serif" fill="${suit === '♥' || suit === '♦' ? '#c81e34' : '#17202e'}">${rank}${suit}&#xFE0E;</text></g>`;
+        const fill = (c) => `<rect width="200" height="118" fill="${c}"/>`;
+        const art = {
+          practice: `${fill('#5a3418')}<rect x="8" y="8" width="184" height="102" fill="#1f4a39"/>
+            <g fill="none" stroke="#e8f2e8" stroke-width="2" stroke-linecap="round" opacity=".75"><path d="M22 30h40M22 42h26M150 88c10-20 20 10 32-14"/><circle cx="168" cy="34" r="14"/><path d="M162 34l5 5 9-11"/></g>
+            <text x="44" y="92" font-size="34" fill="#e8f2e8" opacity=".8">♠♥&#xFE0E;</text>${card(100, 60, -6, 'A', '♠')}<rect x="120" y="102" width="28" height="6" rx="2" fill="#fff"/>`,
+          kitchen: `<defs><pattern id="gingham" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#f6efe2"/><rect width="10" height="20" fill="#d9485d" opacity=".5"/><rect width="20" height="10" fill="#d9485d" opacity=".5"/></pattern></defs>${fill('url(#gingham)')}
+            <ellipse cx="52" cy="70" rx="38" ry="30" fill="#fff" stroke="#2f6fb0" stroke-width="3"/><circle cx="52" cy="66" r="21" fill="#fff" stroke="#2f6fb0" stroke-width="3"/><circle cx="52" cy="66" r="15" fill="#a9641f"/><path d="M73 60q18 0 6 18" fill="none" stroke="#2f6fb0" stroke-width="5"/>
+            ${card(126, 66, -14, '9', '♥')}${card(154, 62, 12, '5', '♣')}`,
+          snug: `${fill('#14243d')}<g stroke="#2b4265" stroke-width="2"><path d="M0 20h200M0 44h200M30 0v20M90 20v24M150 0v20"/></g>
+            <path d="M16 118V48h84v70z" fill="#7b3f27"/><path d="M28 118V70q30-24 60 0v48z" fill="#160b08"/><path d="M42 114q-6-22 14-36-2 16 10 18 2-10 8-14 14 24-2 32z" fill="#ff8a1f"/><path d="M52 114q-2-14 8-20 10 10 6 20z" fill="#ffe066"/><rect x="10" y="44" width="96" height="9" fill="#c48a4a"/>
+            <path d="M136 50h34l-4 56h-26z" fill="#2a120a" stroke="#cfe6ff" stroke-width="2"/><path d="M134 50q4-14 19-9 16-5 19 9z" fill="#f7ead0"/>`,
+          parlour: `${fill('#3a0a18')}<circle cx="100" cy="46" r="60" fill="#ffd98a" opacity=".14"/>
+            <path d="M0 0h62Q52 70 0 118zM200 0h-62q10 70 62 118z" fill="#a3203c"/><path d="M14 0q4 50-14 92M34 0q2 40-20 70M186 0q-4 50 14 92M166 0q-2 40 20 70" stroke="#6b0f26" stroke-width="5" fill="none"/>
+            <path d="M100 0v22M70 34q30 26 60 0M84 40v-12M116 40v-12M100 46V22" stroke="#f2c65c" stroke-width="3" fill="none"/><g fill="#fff3b0"><ellipse cx="70" cy="28" rx="4" ry="7"/><ellipse cx="84" cy="22" rx="4" ry="7"/><ellipse cx="116" cy="22" rx="4" ry="7"/><ellipse cx="130" cy="28" rx="4" ry="7"/></g><g fill="#bfe8ff"><circle cx="85" cy="52" r="3"/><circle cx="100" cy="56" r="4"/><circle cx="115" cy="52" r="3"/></g>
+            ${card(82, 88, -18, 'K', '♦')}${card(100, 84, 0, 'Q', '♥')}${card(118, 88, 18, 'J', '♣')}`,
+          hall: `${fill('#24104a')}<path d="M100 60L0 0h40zM100 60L80 0h40zM100 60L160 0h40zM100 60L200 70v35zM100 60L0 105V70z" fill="#ffd24a" opacity=".16"/>
+            <path d="M58 82L48 26l29 24 23-38 23 38 29-24-10 56z" fill="#ffd24a" stroke="#8a5a08" stroke-width="3"/><rect x="58" y="82" width="84" height="13" rx="3" fill="#e0a21c" stroke="#8a5a08" stroke-width="3"/>
+            <g fill="#e63950"><circle cx="100" cy="66" r="7"/><circle cx="76" cy="70" r="4"/><circle cx="124" cy="70" r="4"/></g>
+            <g fill="#ffd24a" stroke="#8a5a08" stroke-width="2">${[18, 36, 164, 182].map((x, i) => [0, 1, 2].slice(i % 2).map((n) => `<ellipse cx="${x}" cy="${110 - n * 9}" rx="11" ry="5"/>`).join('')).join('')}</g>`
+        };
+        return `<svg viewBox="0 0 200 118" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art[id]}</svg>`;
       }
 
       function renderLobby() {
@@ -2252,8 +2333,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
           card.style.setProperty('--f1', t.f[0]);
           card.style.setProperty('--f2', t.f[2]);
           card.innerHTML = `<h3>${t.name}</h3>
-            <div class="tart"><i>A♠\uFE0E</i><i class="red">9♥\uFE0E</i><i class="red">2♦\uFE0E</i></div>
-            <div class="prize">WINNER GETS</div><div class="prize-val">${COIN}${fmt(t.prize)}</div>
+            <div class="tart">${tableArt(t.id)}</div>
+            <div style="font-size:12px;min-height:30px;margin-top:6px">${profile.classic ? 'Classic rules' : TWISTS[t.id]}</div><div class="prize">WINNER GETS</div><div class="prize-val">${COIN}${fmt(t.prize)}</div>
             <button type="button" class="play-btn ${locked ? 'locked' : ''}">${locked ? `🔒 Level ${t.lvl}` : 'PLAY'}<small>${t.entry ? `Entry ${fmt(t.entry)} coins` : 'Free entry'}</small></button>`;
           card.querySelector('button').addEventListener('click', () => {
             if (locked) showToast(`Reach level ${t.lvl} to unlock`);
@@ -2264,6 +2345,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       }
 
       function showLobby() {
+        state.twist = null;
+        $('swap')?.remove();
+        hot = null;
+        state.cup = 0;
+        document.body.classList.remove('hide');
+        $('pass')?.remove();
         daily = false;
         leaveNet();
         clearAllTimers();
@@ -2290,6 +2377,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         save();
         activeTable = t;
         rollOpponents();
+        state.twist = profile.classic ? null : t.id;
         $('lobby').classList.add('hidden');
         $('summaryModal').classList.add('hidden');
         applyLook();
@@ -2303,7 +2391,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       // Pays out once per match and returns the summary line
       function settleMatch(usWon) {
         const t = activeTable;
-        if (net) $('summaryModal').dataset.result = usWon ? 'win' : 'lose';
+        if (net || !t) $('summaryModal').dataset.result = usWon ? 'win' : 'lose';
         if (!t) return '';
         const before = levelOf(profile.xp);
         $('summaryModal').dataset.result = usWon ? 'win' : 'lose';
@@ -2342,6 +2430,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         const won = $('summaryModal').dataset.result === 'win';
         if (won) { unlock('win'); if (!state.lost9) unlock('clean'); }
         add('Share', '', () => shareResult(won ? 'We won!' : 'Good game', `${state.scoreUs} – ${state.scoreThem}`));
+        add('Best tricks', '', showMoments);
+        if (won && !hot) { bump('wins', 1); if (state.trumpSuit === 'hearts') bump('hearts', 1); }
+        if (hot) $('summaryBody').querySelector('.banner').textContent = `${won ? hot.names.south : hot.names.west} wins!`;
+        if (state.cup) {
+          const next = won && state.cup < 3 ? state.cup + 1 : 1;
+          profile.cupStage = next;
+          if (won && state.cup === 3) { profile.cups = (profile.cups || 0) + 1; profile.coins += 1000; showToast('🏆 You won the Don Cup! +1,000 coins'); celebrate(); }
+          save();
+          if (next > 1) add(`Cup match ${next}`, 'btn-primary', () => startCup());
+        }
         if (t && profile.coins >= t.entry) add(t.entry ? `Rematch (${fmt(t.entry)})` : 'Rematch', 'btn-primary', () => enterTable(t));
       }
 
@@ -2357,6 +2455,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
             .map(([k, v]) => `<div class="stat-row"><span>${k}</span><b>${v}</b></div>`).join('');
           body.innerHTML += '<div class="sect">Achievements</div>' + Object.entries(ACH)
             .map(([id, [n, d]]) => `<div class="stat-row"><span>${n}<br><small>${d}</small></span><b>${(profile.ach || []).includes(id) ? '🏅' : '🔒'}</b></div>`).join('');
+          body.innerHTML += `<div class="sect">This week</div>` + weekly().map(([id, label, goal]) => `<div class="stat-row"><span>${label}</span><b>${Math.min(goal, profile.week.done[id] || 0)}/${goal}</b></div>`).join('')
+            + `<div class="stat-row"><span>Don Cups won</span><b>${profile.cups || 0}</b></div>`;
         }
 
         if (kind === 'shop') {
@@ -2502,7 +2602,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
       function showVersus(t, done) {
         const face = (s) => document.querySelector(`#seat-${s} .avatar`).innerHTML;
-        const player = (s, name) => `<div class="vs-p">${face(s)}${name}</div>`;
+        const player = (s, name) => `<div class="vs-p">${face(s)}${name}<br><small>${cpuStyle[s] || ''}</small></div>`;
         const el = document.createElement('div');
         el.className = 'versus';
         el.innerHTML = `<div class="vs-team top">${player('south', 'You')}${player('north', cpuNames.north)}</div>
@@ -2566,6 +2666,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         const room = new URLSearchParams(location.search).get('room');
         if (room) friendsPanel(room);
         else resume();
+        $('btnCup').addEventListener('click', startCup);
+        const label = () => { $('btnTwist').textContent = profile.classic ? '🃏 Classic rules (no twists)' : '✨ Table twists: on'; };
+        label();
+        $('btnTwist').addEventListener('click', () => { profile.classic = !profile.classic; save(); label(); renderLobby(); });
+        $('btnHint').addEventListener('click', giveHint);
+        $('btnPass').addEventListener('click', passPanel);
         $('btnDeal').addEventListener('click', startDaily);
         document.body.classList.toggle('cb', Boolean(profile.cb));
         document.querySelectorAll('[data-pref]').forEach((box) => {
@@ -2575,6 +2681,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
             profile[k] = box.checked;
             save();
             document.body.classList.toggle('cb', Boolean(profile.cb));
+            applyLook();
             renderTracker();
           };
         });
@@ -2583,6 +2690,232 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       // =====================================================================
       // PRACTICE, TRACKER, FEEL, ACHIEVEMENTS, DAILY DEAL, SHARING, SAVING
       // =====================================================================
+      let cpuStyle = {};
+      let hot = null; // pass and play
+
+      function styledCard(seat, legal, style) {
+        const trump = state.trumpSuit;
+        const pts = (c) => cardPoints(c, trump);
+        const cheap = (a, b) => pts(a) - pts(b) || a.rank - b.rank;
+        if (!state.currentTrick.length) {
+          if (style === 'Risky') return legal.sort((a, b) => b.rank - a.rank)[0];
+          const safe = legal.filter((c) => c.suit !== trump && !pts(c));
+          if (style === 'Sharp' && safe.some((c) => c.rank === 14)) return safe.find((c) => c.rank === 14);
+          return (safe.length ? safe : legal).sort(cheap)[0];
+        }
+        const lead = state.currentTrick[0].card.suit;
+        const best = determineTrickWinner(state.currentTrick, trump);
+        const winners = legal.filter((c) => cardPower(c, lead, trump) > cardPower(best.card, lead, trump));
+        if (isTeamUs(best.seat) === isTeamUs(seat)) {
+          return legal.sort(style === 'Careful' ? cheap : (a, b) => pts(b) - pts(a) || a.rank - b.rank)[0];
+        }
+        const atStake = trickPoints(state.currentTrick, trump);
+        if (winners.length && (style === 'Risky' || atStake > 0 || style === 'Sharp' && winners.some(pts))) {
+          winners.sort((a, b) => pts(b) - pts(a) || a.rank - b.rank);
+          return winners[0];
+        }
+        return legal.sort(cheap)[0];
+      }
+
+      function startCup() {
+        unlockAudioSilent();
+        rollOpponents();
+        for (const s of ['west', 'north', 'east']) cpuStyle[s] = 'Sharp';
+        daily = false;
+        activeTable = null;
+        state.cup = profile.cupStage || 1;
+        $('lobby').classList.add('hidden');
+        $('summaryModal').classList.add('hidden');
+        $('pot').textContent = `Cup ${state.cup}/3`;
+        applyLook();
+        startNewMatch();
+      }
+
+      function passPanel() {
+        leaveNet();
+        $('panelTitle').textContent = 'Pass and play';
+        $('panelBody').innerHTML = '<p>Enter at least two names. Blank seats are played by the computer.</p>'
+          + ['Player 1', 'Player 2 (partner of 1)', 'Player 3', 'Player 4 (partner of 3)'].map((t) => `<input class="field" maxlength="10" placeholder="${t}">`).join('')
+          + '<button type="button" class="btn btn-primary wide">Start</button>';
+        $('panelModal').classList.remove('hidden');
+        $('panelBody').querySelector('button').onclick = () => {
+          const typed = [...$('panelBody').querySelectorAll('input')].map((i) => (i.value.trim() ? cleanName(i.value) : ''));
+          if (!typed[0] || typed.filter(Boolean).length < 2) return showToast('Fill Player 1 and one more');
+          rollOpponents();
+          const names = {};
+          const humans = [];
+          ['south', 'north', 'west', 'east'].forEach((s, i) => {
+            let n = typed[i];
+            if (n && humans.includes(n)) n = `${n} ${i + 1}`;
+            if (n) humans.push(n);
+            names[s] = n || cpuNames[s];
+          });
+          hot = { names, humans, holder: null };
+          daily = false;
+          activeTable = null;
+          $('panelModal').classList.add('hidden');
+          $('lobby').classList.add('hidden');
+          $('pot').textContent = 'Pass';
+          nameSeats();
+          startNewMatch();
+        };
+      }
+      function nameSeats() {
+        for (const s of ['west', 'north', 'east']) {
+          cpuNames[s] = hot.names[s];
+          document.querySelector(`#seat-${s} .avatar + span`).textContent = cpuNames[s];
+        }
+      }
+      const needsPass = (seat) => Boolean(hot && hot.humans.includes(hot.names[seat]) && hot.names[seat] !== hot.holder);
+      // Turn the table so the next person sits at the bottom
+      function rotateTable(by) {
+        const rot = (s) => (s ? turnAround(s, by) : s);
+        const turn = (obj) => Object.fromEntries(SEATS.map((s) => [rot(s), obj[s]]));
+        state.hands = turn(state.hands);
+        state.hands.south = sortHandAlternatingColors(state.hands.south);
+        hot.names = turn(hot.names);
+        cpuStyle = turn(cpuStyle);
+        state.currentTrick.forEach((e) => { e.seat = rot(e.seat); });
+        for (const k of ['pitchSeat', 'turnSeat', 'leadSeat']) state[k] = rot(state[k]);
+        if (by % 2) { [state.scoreUs, state.scoreThem] = [state.scoreThem, state.scoreUs]; state.streakUs = 0; }
+        nameSeats();
+        applyLook();
+      }
+      function handover(seat, then) {
+        const token = turnToken;
+        const el = document.createElement('div');
+        el.id = 'pass';
+        el.className = 'modal-backdrop';
+        el.innerHTML = `<h2>Pass the phone to ${hot.names[seat]}</h2><button type="button" class="btn btn-primary">I’m ${hot.names[seat]}. Show my cards</button>`;
+        $('pass')?.remove();
+        document.body.appendChild(el);
+        document.body.classList.add('hide');
+        el.querySelector('button').onclick = () => {
+          el.remove();
+          if (token !== turnToken) return;
+          hot.holder = hot.names[seat];
+          rotateTable(SEATS.indexOf(seat));
+          then();
+        };
+      }
+
+      function record(winner) {
+        const points = trickPoints(state.currentTrick, state.trumpSuit);
+        if (points >= 9) {
+          (state.moments = state.moments || []).push({ points, who: hot ? hot.names[winner] : seatLabel(winner), round: state.round, trick: state.trickNumber, cards: state.currentTrick.map((e) => e.card.id) });
+        }
+        if (!hot && isTeamUs(winner)) {
+          bump('nines', state.currentTrick.filter((e) => e.card.rank === 9).length);
+          if (points >= 14) bump('big', 1);
+        }
+      }
+      function showMoments() {
+        const top = [...(state.moments || [])].sort((a, b) => b.points - a.points).slice(0, 3);
+        $('panelTitle').textContent = 'Best tricks';
+        $('panelBody').innerHTML = top.length ? '' : '<p>No big tricks this match.</p>';
+        for (const m of top) {
+          $('panelBody').insertAdjacentHTML('beforeend', `<div class="sect">${m.who} took ${m.points} points (round ${m.round}, trick ${m.trick})</div><div class="tut-cards" style="zoom:.8"></div>`);
+          for (const id of m.cards) $('panelBody').lastElementChild.appendChild(createCardFaceEl(cardFrom(id), false));
+        }
+        $('panelModal').classList.remove('hidden');
+      }
+
+      const CHALLENGES = [['wins', 'Win 3 matches', 3], ['nines', 'Capture 8 nines', 8], ['big', 'Win 5 tricks worth 14+', 5], ['hearts', 'Win with hearts as trumps', 1]];
+      function weekly() {
+        const monday = new Date();
+        monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+        const key = monday.toLocaleDateString('en-CA');
+        if (!profile.week || profile.week.key !== key) profile.week = { key, done: {} };
+        const start = Math.floor(Date.parse(key) / 6048e5) % CHALLENGES.length;
+        return [0, 1, 2].map((i) => CHALLENGES[(start + i) % CHALLENGES.length]);
+      }
+      function bump(id, by) {
+        const goal = weekly().find((c) => c[0] === id);
+        if (!goal || !by) return;
+        const had = profile.week.done[id] || 0;
+        profile.week.done[id] = had + by;
+        if (had < goal[2] && had + by >= goal[2]) { profile.gems += 10; showToast(`Challenge done: ${goal[1]}. +10 gems`); }
+        save();
+      }
+
+      const TWISTS = {
+        practice: 'Chalk hints: tap 💡 for advice',
+        kitchen: 'Card swap with your partner each round',
+        snug: 'Fireside bonus: 3 tricks in a row, +5',
+        parlour: 'Curtain drop: tricks 6–8 face down',
+        hall: 'Crown card: capture it for +20'
+      };
+      const curtain = () => state.twist === 'parlour' && state.trickNumber >= 6 && state.trickNumber <= 8 && state.currentTrick.length > 0 && state.currentTrick.length < 4;
+
+      function renderTwist() {
+        const el = $('twistChip');
+        let text = '';
+        if (state.twist === 'hall' && state.crown) {
+          const c = cardFrom(state.crown);
+          text = `👑 ${RANK_LABEL[c.rank]}${SUIT_SYMBOL[c.suit]} +20`;
+        }
+        if (state.twist === 'snug') text = `🔥 Us ${(state.streakUs || 0) % 3}/3, them ${(state.streakThem || 0) % 3}/3`;
+        if (state.twist === 'parlour' && state.trickNumber >= 6 && state.trickNumber <= 8) {
+          const lead = state.currentTrick[0];
+          text = lead ? `🎭 Led ${SUIT_SYMBOL[lead.card.suit]}` : '🎭 Curtain down';
+        }
+        el.textContent = text;
+        el.classList.toggle('hidden', !text);
+      }
+
+      function twistBonus(winner) {
+        const us = isTeamUs(winner);
+        if (state.twist === 'snug') {
+          const run = (us ? state.streakUs : state.streakThem || 0) + 1;
+          state.streakThem = us ? 0 : run;
+          if (run % 3 === 0) { showToast(`🔥 Fireside bonus: ${us ? 'us' : 'them'} +5`); return 5; }
+        }
+        if (state.twist === 'hall' && state.currentTrick.some((e) => e.card.id === state.crown)) {
+          showToast(`👑 Crown captured: ${us ? 'us' : 'them'} +20`);
+          return 20;
+        }
+        return 0;
+      }
+
+      function giveHint() {
+        if (!isHumanTurn()) return;
+        const card = styledCard('south', getLegalCards('south').slice(), 'Sharp');
+        const trick = state.currentTrick;
+        let why = 'lead something you can afford to lose, or a sure winner';
+        if (trick.length) {
+          const best = determineTrickWinner(trick, state.trumpSuit);
+          if (isTeamUs(best.seat)) why = 'your partner is winning, so give them points';
+          else why = cardPower(card, trick[0].card.suit, state.trumpSuit) > cardPower(best.card, trick[0].card.suit, state.trumpSuit) ? 'this takes the trick' : 'you’re not taking this one, so throw away little';
+        }
+        selectedCardId = card.id;
+        renderHandSouth();
+        setEventBeat(`Hint: ${RANK_LABEL[card.rank]}${SUIT_SYMBOL[card.suit]}, ${why}.`);
+      }
+
+      // Kitchen Table: you and your partner trade one card before trumps
+      function swapCards(then) {
+        const token = turnToken;
+        const el = document.createElement('div');
+        el.id = 'swap';
+        el.className = 'modal-backdrop';
+        el.innerHTML = '<div class="modal-card"><h2>Card swap</h2><p>Pick a card to pass to your partner. The 2♦ stays put.</p><div class="tut-cards"></div></div>';
+        document.body.appendChild(el);
+        for (const card of state.hands.south.filter((c) => c.id !== '2-diamonds')) {
+          const face = createCardFaceEl(card, false);
+          face.onclick = () => {
+            el.remove();
+            if (token !== turnToken) return;
+            const theirs = state.hands.north.filter((c) => c.id !== '2-diamonds').sort((a, b) => b.rank - a.rank)[0];
+            state.hands.north = state.hands.north.filter((c) => c !== theirs).concat(card);
+            state.hands.south = sortHandAlternatingColors(state.hands.south.filter((c) => c.id !== card.id).concat(theirs));
+            renderAll();
+            showToast(`Your partner passed you ${RANK_LABEL[theirs.rank]}${SUIT_SYMBOL[theirs.suit]}`);
+            then();
+          };
+          el.querySelector('.tut-cards').appendChild(face);
+        }
+      }
+
       const PRACTICE = [
         ['Clubs were led. Trumps are hearts. Play a legal card.', [[13,'clubs']], [[4,'clubs'],[14,'hearts'],[9,'spades']], 0, 'You have a club, so you must follow suit.'],
         ['A spade was led and you have none. Hearts are trumps. Win the trick.', [[14,'spades']], [[2,'hearts'],[13,'diamonds'],[12,'clubs']], 0, 'Any trump beats every other suit, even an ace.'],
@@ -2622,6 +2955,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         deal: ['Regular', 'Finish a daily deal']
       };
       function unlock(id) {
+        if (hot) return;
         profile.ach = profile.ach || [];
         if (profile.ach.includes(id)) return;
         profile.ach.push(id);
@@ -2641,6 +2975,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         })).join('');
       }
       function onTrick(winner) {
+        record(winner);
         const us = isTeamUs(winner);
         const cards = state.currentTrick.map((e) => e.card);
         if (!us && cards.some((c) => c.rank === 9)) state.lost9 = true;
@@ -2709,10 +3044,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
       function clearSave() { try { localStorage.removeItem(SAVED); } catch (_) {} }
       function autosave() {
-        if (net || $('lobby') && !$('lobby').classList.contains('hidden')) return;
+        if (net || hot || $('lobby') && !$('lobby').classList.contains('hidden')) return;
         if (state.matchOver) return clearSave();
-        if (!['choosing_trump', 'playing', 'round_over'].includes(state.phase)) return;
-        try { localStorage.setItem(SAVED, JSON.stringify({ state, daily, day: today(), table: activeTable && activeTable.id, cpuNames, cpuFaces })); } catch (_) {}
+        if (!['inspecting', 'choosing_trump', 'playing', 'round_over'].includes(state.phase)) return;
+        try { localStorage.setItem(SAVED, JSON.stringify({ state, daily, day: today(), table: activeTable && activeTable.id, cpuStyle, cpuNames, cpuFaces })); } catch (_) {}
       }
       function resume() {
         let m = null;
@@ -2723,14 +3058,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         daily = m.daily;
         cpuNames = m.cpuNames;
         cpuFaces = m.cpuFaces;
+        cpuStyle = m.cpuStyle || {};
         Object.assign(state, m.state);
         for (const s of ['west', 'north', 'east']) document.querySelector(`#seat-${s} .avatar + span`).textContent = cpuNames[s];
         $('lobby').classList.add('hidden');
         if (activeTable) $('pot').innerHTML = `${COIN}${fmt(activeTable.prize)}`;
-        else $('pot').textContent = 'Daily';
+        else $('pot').textContent = daily ? 'Daily' : 'Cup';
         applyLook();
         showToast('Match restored');
         if (state.phase === 'round_over') return finishRound();
+        if (state.phase === 'inspecting') state.phase = 'choosing_trump';
         if (state.phase === 'choosing_trump') {
           renderAll();
           if (state.pitchSeat !== 'south') selectTrump(state.pitchSeat, chooseBestTrumpForSeat(state.pitchSeat));
@@ -2998,7 +3335,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
           streakUs: flip ? 0 : Number(d.streakUs)
         });
         state.seen = Array.isArray(d.seen) ? d.seen : [];
-        if (state.round === 1 && state.trickNumber === 1) state.lost9 = false;
+        if (state.round === 1 && state.trickNumber === 1 && !d.winningTrickCardId) { state.lost9 = false; state.moments = []; }
         renderAll();
 
         const last = trick[trick.length - 1];
