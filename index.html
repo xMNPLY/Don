@@ -1109,6 +1109,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         const el = document.createElement('div');
         el.className = isThem ? 'score-popup them' : 'score-popup';
         el.textContent = text;
+        el.style.marginTop = `${layer.children.length * 48}px`;
         layer.appendChild(el);
         scheduleTimer(() => el.remove(), 1400);
       }
