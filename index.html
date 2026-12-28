@@ -458,6 +458,11 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
   .tables-head{max-width:1050px}
 }
   </style>
+<meta name="description" content="Play 13-Card Don free: solo, with friends, and a new daily deal.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://www.playdon.online/">
+<meta property="og:title" content="Don: the 13-card game"><meta property="og:description" content="Play 13-Card Don free: solo, with friends, and a new daily deal.">
+<meta property="og:image" content="https://www.playdon.online/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
   <div class="app-shell">
@@ -2182,6 +2187,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
         document.getElementById('btnRestart').addEventListener('click', () => {
           if (activeTable && !state.matchOver && activeTable.entry && !window.confirm(`Leave the table? Your ${activeTable.entry} coin entry is lost.`)) return;
           if (activeTable && !state.matchOver) { profile.run = 0; profile.played += 1; save(); }
+          forgetRoom();
           clearSave();
           if (state.cup) { profile.cupStage = 1; save(); }
           showLobby();
@@ -2455,6 +2461,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
         if (won) { unlock('win'); if (!state.lost9) unlock('clean'); }
         add('Share', '', () => shareResult(won ? 'We won!' : 'Good game', `${state.scoreUs} – ${state.scoreThem}`));
         add('Best tricks', '', showMoments);
+        if (net) { giveXp(won ? 100 : 30); forgetRoom(); }
         if (won && !hot) { bump('wins', 1); if (state.trumpSuit === 'hearts') bump('hearts', 1); }
         if (hot) $('summaryBody').querySelector('.banner').textContent = `${won ? hot.names.south : hot.names.west} wins!`;
         if (state.cup) {
@@ -2688,8 +2695,13 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
         try { seen = localStorage.getItem('don-tut'); } catch (_) {}
         if (!seen) tutorial();
         const room = new URLSearchParams(location.search).get('room');
+        const lastRoom = savedRoom();
         if (room) friendsPanel(room);
-        else resume();
+        else {
+          resume();
+          if (lastRoom && $('lobby') && !$('lobby').classList.contains('hidden')) friendsPanel(lastRoom);
+        }
+        whatsNew();
         $('btnCup').addEventListener('click', startCup);
         const label = () => { const on = !profile.classic;
           $('btnTwist').innerHTML = `Table twists <i></i>`;
@@ -2741,6 +2753,43 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
           return winners[0];
         }
         return legal.sort(cheap)[0];
+      }
+
+      function playerKey() {
+        try {
+          let key = localStorage.getItem('don-key');
+          if (!key) { key = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('don-key', key); }
+          return key;
+        } catch (_) { return ''; }
+      }
+      function savedRoom() {
+        try {
+          const m = JSON.parse(localStorage.getItem('don-room'));
+          return m && Date.now() - m.at < 36e5 ? m.room : null;
+        } catch (_) { return null; }
+      }
+      function forgetRoom() { try { localStorage.removeItem('don-room'); } catch (_) {} }
+
+      function giveXp(amount) {
+        const before = levelOf(profile.xp);
+        profile.xp += amount;
+        save();
+        showToast(levelOf(profile.xp) > before ? `Level ${levelOf(profile.xp)}! +${amount} XP` : `+${amount} XP`);
+      }
+
+      // Bump NEWS_ID and edit the list whenever there is something to announce
+      const NEWS_ID = '1';
+      function whatsNew() {
+        try {
+          if (localStorage.getItem('don-news') === NEWS_ID) return;
+          const returning = profile.played > 0 || profile.deal;
+          localStorage.setItem('don-news', NEWS_ID);
+          if (!returning) return;
+        } catch (_) { return; }
+        $('panelTitle').textContent = 'What’s new';
+        $('panelBody').innerHTML = ['Dropped out of a friend game? Join the same code to get back in.', 'The Daily deal and friend games now earn XP.', 'Each table has its own twist and difficulty.', 'The Daily deal is one go a day, with streaks.']
+          .map((t) => `<p>• ${t}</p>`).join('');
+        $('panelModal').classList.remove('hidden');
       }
 
       const DIFFICULTY = { practice: 'easy', kitchen: 'normal', snug: 'normal', parlour: 'hard', hall: 'hard' };
@@ -3092,6 +3141,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
           stats.played += 1;
           stats.best = Math.max(stats.best, state.scoreUs);
           stats.last = date;
+          giveXp(60);
           profile.dealStats = stats;
           profile.deal = { date, score: state.scoreUs };
           save();
@@ -3340,11 +3390,14 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
           conn.on('data', (m) => {
             if (net !== n || !m) return;
             if (m.t === 'join' && !seat) {
-              seat = !n.started && ['north', 'west', 'east'].find((s) => !n.conns[s]);
+              n.keys = n.keys || {};
+              seat = n.started ? Object.keys(n.keys).find((s) => m.key && n.keys[s] === m.key) : ['north', 'west', 'east'].find((s) => !n.conns[s]);
               if (!seat) { conn.send({ t: 'full' }); return; }
               n.conns[seat] = conn;
+              n.keys[seat] = m.key;
               n.people[seat] = { name: cleanName(m.name), av: m.av };
-              roomPanel();
+              if (n.started) { showToast(`${n.people[seat].name} is back`); push(); }
+              else roomPanel();
             } else if (!seat || n.conns[seat] !== conn) {
               return;
             } else if (m.t === 'play') {
@@ -3434,14 +3487,22 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
 
       function joinRoom(room, me) {
         const n = net = { host: false, peer: new window.Peer(), started: false };
-        const lost = (msg) => { if (net !== n) return; showLobby(); $('panelModal').classList.add('hidden'); showToast(msg); };
+        const lost = (msg) => {
+          if (net !== n) return;
+          const playing = n.started && !state.matchOver;
+          showLobby();
+          $('panelModal').classList.add('hidden');
+          showToast(msg);
+          if (playing) friendsPanel(room); // one tap on Join gets back in
+        };
         n.peer.on('error', () => lost('Couldn’t reach that room'));
         setTimeout(() => { if (net === n && !(n.conn && n.conn.open)) lost('Couldn’t connect. Check the code, or try another network.'); }, 20000);
         n.peer.on('open', () => {
           if (n.conn) return;
           n.conn = n.peer.connect(`don13-${room}`, { reliable: true });
           n.conn.on('open', () => {
-            send({ t: 'join', ...me });
+            send({ t: 'join', key: playerKey(), ...me });
+            try { localStorage.setItem('don-room', JSON.stringify({ room, at: Date.now() })); } catch (_) {}
             $('panelBody').innerHTML = '<p>You’re in. Waiting for the host to start…</p>';
           });
           n.conn.on('data', (m) => {
@@ -3498,6 +3559,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
         if (winner && !hadWinner) { playSfx('win'); onTrick(winner.seat); }
 
         const modal = $('summaryModal');
+        if (!state.matchOver) net.awarded = false;
         if (state.phase !== 'round_over') { modal.classList.add('hidden'); delete modal.dataset.result; return; }
         const over = state.matchOver;
         $('forfeitBadge').classList.add('hidden');
@@ -3509,6 +3571,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
         if (over) {
           const won = state.scoreUs > state.scoreThem;
           if (won) { unlock('win'); if (!state.lost9) unlock('clean'); }
+          if (!net.awarded) { net.awarded = true; giveXp(won ? 100 : 30); forgetRoom(); }
           const b = document.createElement('button');
           b.type = 'button'; b.className = 'btn'; b.textContent = 'Share';
           b.onclick = () => shareResult(won ? 'We won!' : 'Good game', `${state.scoreUs} – ${state.scoreThem}`);
