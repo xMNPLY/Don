@@ -1721,6 +1721,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
 
         state.seen = [];
         state.voids = {};
+        state.calledSuit = null;
         state.streakThem = 0;
         state.streakUs = 0;
         state.crown = state.twist === 'hall' ? createDeck()[Math.floor(Math.random() * 52)].id : null;
@@ -1737,6 +1738,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
           }
         }
 
+        dealtNow = dealtHands;
         const deckRect = document.getElementById('centerDeck')?.getBoundingClientRect();
         const stepMs = PACE_MS[pace].dealStep;
         let finishedDeal = false;
@@ -1774,6 +1776,8 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
               scheduleTimer(() => { if (state.phase === 'choosing_trump') selectTrump(pitchHolder, chooseBestTrumpForSeat(pitchHolder)); }, 45000);
             } else {
               const chosen = chooseBestTrumpForSeat(pitchHolder);
+              state.calledSuit = chosen;
+              push();
               const callout = document.getElementById('cpuCallout');
               callout.textContent = `${seatLabel(pitchHolder)} holds 2♦ and picks ${SUIT_NAME[chosen]} as trumps`;
               callout.dataset.suit = SUIT_SYMBOL[chosen] + '\uFE0E';
@@ -1813,6 +1817,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
         if (isGuest()) { send({ t: 'trump', suit }); $('trumpPicker').classList.add('hidden'); return; }
         if (state.matchOver) return;
         state.trumpSuit = suit;
+        if (net && !state.calledSuit && callerSeat !== 'south') trumpCallout(callerSeat, suit);
         state.phase = 'playing';
         state.leadSeat = callerSeat;
         state.turnSeat = callerSeat;
@@ -1974,9 +1979,37 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
           state.trickNumber += 1;
           state.leadSeat = winnerSeat;
           state.turnSeat = winnerSeat;
+          const usThere = state.scoreUs >= TARGET_SCORE;
+          if (!daily && !state.lockedWinner && usThere !== (state.scoreThem >= TARGET_SCORE)) {
+            state.lockedWinner = usThere ? 'us' : 'them';
+            state.phase = 'paused';
+            renderAll();
+            offerEnd();
+            return;
+          }
           renderAll();
           nextTurn();
         }, PACE_MS[pace].trickHold);
+      }
+
+      // A team has reached the target part-way through a round
+      function offerEnd() {
+        const us = state.lockedWinner === 'us';
+        const who = hot ? `${us ? hot.names.south : hot.names.west}’s team` : us ? 'Your team' : 'The other team';
+        $('forfeitBadge').classList.add('hidden');
+        $('summaryTitle').textContent = `${who} reached ${TARGET_SCORE}!`;
+        $('summaryBody').innerHTML = tally(state.scoreUs, state.scoreThem, `of ${TARGET_SCORE} to win`)
+          + '<p style="text-align:center">The match is decided. End it now, or play out the round for fun.</p>';
+        $('summaryActions').innerHTML = '<button type="button" class="btn">Keep playing</button><button type="button" class="btn btn-primary">End match</button>';
+        const [keep, end] = $('summaryActions').children;
+        keep.onclick = () => {
+          $('summaryModal').classList.add('hidden');
+          state.phase = 'playing';
+          renderAll();
+          nextTurn();
+        };
+        end.onclick = () => finishRound();
+        $('summaryModal').classList.remove('hidden');
       }
 
       function tally(us, them, note) {
@@ -2013,7 +2046,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
             startRound(2);
           });
           actions.appendChild(btnNext);
-        } else if (state.scoreUs === state.scoreThem) {
+        } else if (state.scoreUs === state.scoreThem && !state.lockedWinner) {
           title.textContent = 'Tied at 80+ — Sudden Death!';
           body.innerHTML = `<div>Both teams are tied at <strong>${state.scoreUs}</strong>. Play one more round to break the tie!</div>`;
           const btnSd = document.createElement('button');
@@ -2027,7 +2060,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
           actions.appendChild(btnSd);
         } else {
           state.matchOver = true;
-          const usWon = state.scoreUs > state.scoreThem;
+          const usWon = state.lockedWinner ? state.lockedWinner === 'us' : state.scoreUs > state.scoreThem;
           title.textContent = usWon ? `Victory! You & ${cpuNames.north} Win!` : `${cpuNames.west} & ${cpuNames.east} Win the Match`;
           body.innerHTML = tally(state.scoreUs, state.scoreThem, 'final score');
           if (usWon) celebrate();
@@ -2123,6 +2156,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
       }
 
       function startNewMatch() {
+        state.lockedWinner = null;
         state.moments = [];
         state.lost9 = false;
         state.scoreUs = 0;
@@ -2892,7 +2926,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
         cpuStyle = turn(cpuStyle);
         state.currentTrick.forEach((e) => { e.seat = rot(e.seat); });
         for (const k of ['pitchSeat', 'turnSeat', 'leadSeat']) state[k] = rot(state[k]);
-        if (by % 2) { [state.scoreUs, state.scoreThem] = [state.scoreThem, state.scoreUs]; state.streakUs = 0; }
+        if (by % 2) { [state.scoreUs, state.scoreThem] = [state.scoreThem, state.scoreUs]; state.streakUs = 0; if (state.lockedWinner) state.lockedWinner = state.lockedWinner === 'us' ? 'them' : 'us'; }
         nameSeats();
         applyLook();
       }
@@ -3229,7 +3263,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
       function autosave() {
         if (net || hot || $('lobby') && !$('lobby').classList.contains('hidden')) return;
         if (state.matchOver) return clearSave();
-        if (!['inspecting', 'choosing_trump', 'playing', 'round_over'].includes(state.phase)) return;
+        if (!['inspecting', 'choosing_trump', 'playing', 'paused', 'round_over'].includes(state.phase)) return;
         try { localStorage.setItem(SAVED, JSON.stringify({ state, daily, day: today(), table: activeTable && activeTable.id, cpuStyle, cpuNames, cpuFaces })); } catch (_) {}
       }
       function resume() {
@@ -3250,6 +3284,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
         applyLook();
         showToast('Match restored');
         if (state.phase === 'round_over') return finishRound();
+        if (state.phase === 'paused') { renderAll(); return offerEnd(); }
         if (state.phase === 'inspecting') state.phase = 'choosing_trump';
         if (state.phase === 'choosing_trump') {
           renderAll();
@@ -3478,7 +3513,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
             const { hands, ...rest } = state;
             conn.send({
               t: 'state', by: SEATS.indexOf(seat), people: net.people, cpu: cpuNames, s: rest,
-              mine: hands[seat].map((c) => c.id),
+              mine: (state.phase === 'dealing' && dealtNow ? dealtNow : hands)[seat].map((c) => c.id), pace,
               counts: SEATS.map((s) => hands[s].length)
             });
           }
@@ -3514,6 +3549,33 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
         });
       }
 
+      let dealtNow = null;
+      let calloutTimer = null;
+      function trumpCallout(seat, suit) {
+        const callout = $('cpuCallout');
+        callout.textContent = `${seatLabel(seat)} holds 2♦ and picks ${SUIT_NAME[suit]} as trumps`;
+        callout.dataset.suit = SUIT_SYMBOL[suit] + '\uFE0E';
+        callout.style.setProperty('--suit-color', SUIT_RED[suit] ? '#ff6b7f' : '#f7f3e8');
+        callout.classList.remove('hidden');
+        clearTimeout(calloutTimer);
+        calloutTimer = setTimeout(() => callout.classList.add('hidden'), 1600);
+      }
+
+      function dealForGuest(mine, counts, by, speed) {
+        const deck = $('centerDeck')?.getBoundingClientRect();
+        for (let i = 0; i < 52; i += 1) {
+          const seat = turnAround(SEATS[i % 4], by);
+          const delay = i * speed.dealStep;
+          if (deck) animateDealFlyingCard(seat, deck, getSeatOriginRect(seat), delay);
+          scheduleTimer(() => {
+            state.hands[seat].push(seat === 'south' ? mine[Math.floor(i / 4)] : {});
+            if (seat === 'south') state.hands.south = sortHandAlternatingColors(state.hands.south);
+            renderCountsAndBacks();
+            if (seat === 'south') renderHandSouth();
+          }, delay + 140);
+        }
+      }
+
       function applySnapshot(m) {
         const by = m.by;
         const rot = (s) => (SEATS.includes(s) ? turnAround(s, by) : null);
@@ -3532,7 +3594,24 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
         const trick = d.currentTrick.map((e) => ({ seat: rot(e.seat), card: cardFrom(e.card.id) }));
         const hands = {};
         SEATS.forEach((s, i) => { hands[rot(s)] = Array.from({ length: m.counts[i] }, () => ({})); });
-        hands.south = sortHandAlternatingColors(m.mine.map(cardFrom));
+        const mine = m.mine.map(cardFrom);
+        const speed = PACE_MS[m.pace] || PACE_MS[pace];
+        const dealing = d.phase === 'dealing';
+        const newDeal = dealing && (first || state.phase !== 'dealing' || state.round !== Number(d.round));
+        if (dealing && !newDeal) return;
+        if (!dealing && state.phase === 'dealing') clearAllTimers();
+        hands.south = sortHandAlternatingColors(mine.slice());
+        if (newDeal) for (const s of SEATS) hands[s] = [];
+
+        const before = { trick: new Set(state.currentTrick.map((e) => e.card.id)), us: state.scoreUs, them: state.scoreThem, trump: state.trumpSuit, called: state.calledSuit };
+        if (!first && state.winningTrickCardId && !trick.length && state.currentTrick.length === 4) {
+          sweepTrick(determineTrickWinner(state.currentTrick, state.trumpSuit).seat);
+        }
+        const played = first ? [] : trick.filter((e) => !before.trick.has(e.card.id)).map((e) => {
+          const own = e.seat === 'south' && document.querySelector(`#hand-south [data-card-id="${e.card.id}"] .card-face`);
+          return { ...e, own: own ? cardRectAt(own, own.offsetWidth, own.offsetHeight) : null };
+        });
+        if (played.length) pendingGlideCardId = played[played.length - 1].card.id;
         Object.assign(state, {
           hands, currentTrick: trick,
           round: Number(d.round), trickNumber: Number(d.trickNumber), phase: String(d.phase),
@@ -3541,11 +3620,30 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
           winningTrickCardId: d.winningTrickCardId,
           pitchSeat: rot(d.pitchSeat), turnSeat: rot(d.turnSeat), leadSeat: rot(d.leadSeat),
           scoreUs: Number(flip ? d.scoreThem : d.scoreUs), scoreThem: Number(flip ? d.scoreUs : d.scoreThem),
-          streakUs: flip ? 0 : Number(d.streakUs)
+          streakUs: flip ? 0 : Number(d.streakUs),
+          lockedWinner: ['us', 'them'].includes(d.lockedWinner) ? ((d.lockedWinner === 'us') !== flip ? 'us' : 'them') : null
         });
         state.seen = Array.isArray(d.seen) ? d.seen : [];
         if (state.round === 1 && state.trickNumber === 1 && !d.winningTrickCardId) { state.lost9 = false; state.moments = []; }
+        state.calledSuit = SUITS.includes(d.calledSuit) ? d.calledSuit : null;
         renderAll();
+
+        if (newDeal) dealForGuest(mine, m.counts, by, speed);
+        for (const e of played) {
+          const slot = $(`trick-slot-${e.seat}`);
+          const backs = $(`backs-${e.seat}`);
+          const from = e.own || (e.seat === 'south' ? getSeatOriginRect('south')
+            : cardRectAt(backs.offsetHeight ? backs : $(`seat-${e.seat}`), slot.offsetWidth, slot.offsetHeight));
+          playSfx('glide');
+          animateCardGlideWAAPI(e.card, e.seat, from, getTrickTargetRect(e.seat), speed.glideMs, () => {
+            if (pendingGlideCardId === e.card.id) pendingGlideCardId = null;
+            playSfx('settle');
+            renderTrickSlots();
+          });
+        }
+        const called = state.calledSuit || state.trumpSuit;
+        if (!first && called && !before.called && !before.trump && state.pitchSeat !== 'south') trumpCallout(state.pitchSeat, called);
+        if (!first && state.trumpSuit && !before.trump) playSfx('trump');
 
         const last = trick[trick.length - 1];
         const winner = trick.find((e) => e.card.id === state.winningTrickCardId);
@@ -3556,20 +3654,33 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
         else if (trump) beat = `Trumps are ${trump}`;
         else if (state.pitchSeat) beat = `2♦ is with ${seatLabel(state.pitchSeat)}. Choosing trumps…`;
         setEventBeat(beat);
-        if (winner && !hadWinner) { playSfx('win'); onTrick(winner.seat); }
+        if (winner && !hadWinner) {
+          const gainUs = state.scoreUs - before.us;
+          const gain = gainUs || state.scoreThem - before.them;
+          if (gain > 0) spawnScorePopup(`${gainUs ? 'Us' : 'Them'} +${gain}`, !gainUs);
+          playSfx(gain >= 14 ? 'bonus' : 'win');
+          onTrick(winner.seat);
+        }
 
         const modal = $('summaryModal');
         if (!state.matchOver) net.awarded = false;
+        if (state.phase === 'paused') {
+          $('summaryTitle').textContent = `${state.lockedWinner === 'us' ? 'Your team' : 'The other team'} reached ${TARGET_SCORE}!`;
+          $('summaryBody').innerHTML = '<p style="text-align:center">Waiting for the host to end the match or keep playing…</p>';
+          $('summaryActions').innerHTML = '';
+          modal.classList.remove('hidden');
+          return;
+        }
         if (state.phase !== 'round_over') { modal.classList.add('hidden'); delete modal.dataset.result; return; }
         const over = state.matchOver;
         $('forfeitBadge').classList.add('hidden');
-        $('summaryTitle').textContent = !over ? 'Round complete' : state.scoreUs > state.scoreThem ? 'You win the match!' : 'You lose the match';
+        $('summaryTitle').textContent = !over ? 'Round complete' : (state.lockedWinner ? state.lockedWinner === 'us' : state.scoreUs > state.scoreThem) ? 'You win the match!' : 'You lose the match';
         $('summaryBody').innerHTML = tally(state.scoreUs, state.scoreThem, over ? 'final score' : `of ${TARGET_SCORE} to win`)
           + '<p style="text-align:center">Waiting for the host…</p>';
         $('summaryActions').innerHTML = '<button type="button" class="btn">Leave table</button>';
         $('summaryActions').firstChild.onclick = showLobby;
         if (over) {
-          const won = state.scoreUs > state.scoreThem;
+          const won = state.lockedWinner ? state.lockedWinner === 'us' : state.scoreUs > state.scoreThem;
           if (won) { unlock('win'); if (!state.lost9) unlock('clean'); }
           if (!net.awarded) { net.awarded = true; giveXp(won ? 100 : 30); forgetRoom(); }
           const b = document.createElement('button');
