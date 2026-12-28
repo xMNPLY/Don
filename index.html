@@ -14,7 +14,7 @@
   <title>13-Card Don — Family Card Game</title>
   <style>
 :root{
-  --noise:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27120%27%20height%3D%27120%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.85%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%20.5%200%200%200%200%20.45%200%200%200%200%20.35%200%200%200%20.22%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27120%27%20height%3D%27120%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E");
+  --noise: none;
   --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
   --ink:#f7f3e8;--muted:#b4ab99;--gold:#f2c65c;--gold-deep:#a8782a;--emerald:#4ade9f;--rose:#ff7d8e;
   --line:rgba(242,198,92,.22);
@@ -428,12 +428,10 @@ body.cb .card-face[data-card-id$="clubs"]{color:#157a35}
 }
 @media (hover:hover){.btn:hover,.play-btn:hover,.nav:hover,.item:hover{filter:brightness(1.12)}}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
-/* ===== Textures ===== */
-:root{--fibre:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27160%27%3E%3Cfilter%20id%3D%27f%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.75%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%200%200%200%200%201%200%200%200%200%201%200.9%200%200%200%20-0.36%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E");--shade:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27160%27%3E%3Cfilter%20id%3D%27f%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.55%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200.9%200%200%200%20-0.34%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E");
-  --grain:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27300%27%20height%3D%27120%27%3E%3Cfilter%20id%3D%27f%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.008%20.16%27%20numOctaves%3D%274%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%200%200%200%200%200%200%200%200%200%200%202.2%200%200%200%20-0.85%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E");--shine:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27300%27%20height%3D%27120%27%3E%3Cfilter%20id%3D%27f%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.012%20.3%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%200%200%200%200%201%200%200%200%200%201%201.4%200%200%200%20-0.62%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E")}
-.felt{background:var(--fibre),var(--shade),radial-gradient(ellipse at 50% 46%,var(--f1,#17805a) 0%,var(--fm,#0e5d42) 48%,var(--f2,#063425) 100%)}
-.felt-table{background:var(--grain),var(--shine),linear-gradient(180deg,#a65a28,#63290d 45%,#8a4218 80%,#401a06)}
-.card-face{background:var(--shade),repeating-linear-gradient(0deg,rgba(120,95,50,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,95,50,.05) 0 1px,transparent 1px 3px),linear-gradient(150deg,#fffefb,#fbf5e6 60%,#ecdfc2)}
+/* ===== Surfaces ===== */
+.felt{background:radial-gradient(ellipse at 50% 46%,var(--f1,#17805a) 0%,var(--fm,#0e5d42) 48%,var(--f2,#063425) 100%)}
+.felt-table{background:linear-gradient(180deg,#a65a28,#63290d 45%,#8a4218 80%,#401a06)}
+.card-face{background:linear-gradient(150deg,#fffefb,#fbf5e6 60%,#ecdfc2)}
 .mini-back{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2710%27%20height%3D%2710%27%3E%3Cpath%20d%3D%27M5%200L10%205%205%2010%200%205Z%27%20fill%3D%27none%27%20stroke%3D%27%23f6d77a%27%20stroke-opacity%3D%27.55%27/%3E%3Ccircle%20cx%3D%275%27%20cy%3D%275%27%20r%3D%271.2%27%20fill%3D%27%23f6d77a%27/%3E%3C/svg%3E") center/8px 8px,var(--back,#7c1528)}
 .tart{height:auto;aspect-ratio:200/118;border-radius:18px;border:3px solid #e9bd5b;background:none;overflow:hidden}
 .tart svg{display:block;width:100%;height:100%}
@@ -3046,20 +3044,54 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
       }
 
       function shareResult(title, score) {
+        const daily = title.startsWith('Daily');
+        const link = location.origin + location.pathname;
+        const message = daily
+          ? `I got ${score} on today’s Don daily deal. Try beat my score! 🃏`
+          : `${title} ${score} at Don. Think you can beat that? 🃏`;
         const c = document.createElement('canvas');
         c.width = c.height = 1080;
         const g = c.getContext('2d');
-        g.fillStyle = '#0b2458'; g.fillRect(0, 0, 1080, 1080);
+        const bg = g.createRadialGradient(540, 430, 60, 540, 540, 820);
+        bg.addColorStop(0, '#2f86e8'); bg.addColorStop(1, '#071a45');
+        g.fillStyle = bg; g.fillRect(0, 0, 1080, 1080);
+        g.fillStyle = 'rgba(255,255,255,.06)';
+        for (let i = 0; i < 12; i += 1) {
+          g.beginPath(); g.moveTo(540, 430); g.arc(540, 430, 900, i * Math.PI / 6, i * Math.PI / 6 + Math.PI / 12); g.fill();
+        }
         g.textAlign = 'center';
-        [['DON', 220, '#ffd23f', 300], [title, 80, '#fff', 520], [score, 150, '#9dff6a', 750], [location.host, 44, '#a9c4e8', 990]].forEach(([text, size, colour, y]) => {
-          g.font = `900 ${size}px system-ui`; g.fillStyle = colour; g.fillText(text, 540, y, 1000);
+        const write = (text, y, size, colour) => {
+          g.font = `900 ${size}px "Lilita One", system-ui`;
+          g.lineJoin = 'round'; g.lineWidth = size / 8; g.strokeStyle = '#0a2255';
+          g.strokeText(text, 540, y, 940);
+          g.fillStyle = colour; g.fillText(text, 540, y, 940);
+        };
+        const box = (x, y, w, h, r, fill, edge) => {
+          g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = fill; g.fill();
+          if (edge) { g.lineWidth = 8; g.strokeStyle = edge; g.stroke(); }
+        };
+        // fan of cards
+        [['A', '♠', -0.35, '#17202e'], ['9', '♥', 0, '#c81e34'], ['2', '♦', 0.35, '#c81e34']].forEach(([rank, suit, turn, colour]) => {
+          g.save(); g.translate(540, 560); g.rotate(turn); g.translate(0, -250);
+          box(-80, -115, 160, 230, 18, '#fffaf0', '#e9bd5b');
+          g.fillStyle = colour; g.font = '900 64px Georgia, serif';
+          g.fillText(rank, 0, -30); g.fillText(`${suit}\uFE0E`, 0, 55);
+          g.restore();
         });
+        write('DON', 500, 180, '#ffd23f');
+        box(120, 560, 840, 340, 44, 'rgba(5,18,52,.85)', '#e9bd5b');
+        write(daily ? `Daily deal · ${new Date().toLocaleDateString('en-IE', { day: 'numeric', month: 'long' })}` : title, 645, 54, '#fff');
+        write(score, 790, 130, '#9dff6a');
+        write('Can you beat it?', 868, 46, '#ffd23f');
+        write(location.host, 1000, 42, '#cfe2ff');
         c.toBlob((blob) => {
           const file = new File([blob], 'don-result.png', { type: 'image/png' });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title, url: location.origin + location.pathname }).catch(() => {});
-          else {
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], title: 'Don', text: `${message}\n${link}` }).catch(() => {});
+          } else {
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+            if (navigator.clipboard) navigator.clipboard.writeText(`${message}\n${link}`).then(() => showToast('Message copied. Paste it with the picture.')).catch(() => {});
           }
         });
       }
@@ -3207,10 +3239,23 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
         $('mpJoin').onclick = () => go(false);
       }
 
+      function keepAlive(n) {
+        const again = () => {
+          if (net === n && n.peer.disconnected && !n.peer.destroyed) n.peer.reconnect();
+        };
+        n.peer.on('disconnected', () => setTimeout(again, 1000));
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
+      }
+
       function hostRoom(room, me) {
         const n = net = { host: true, room, conns: {}, people: { south: me }, peer: new window.Peer(`don13-${room}`), started: false };
         n.peer.on('open', () => { if (net === n) roomPanel(); });
-        n.peer.on('error', () => { if (net === n) { showToast('Connection problem. Try again.'); if (!n.started) friendsPanel(); } });
+        keepAlive(n);
+        n.peer.on('error', (err) => {
+          if (net !== n || ['network', 'socket-error', 'socket-closed', 'disconnected', 'webrtc'].includes(err.type)) return;
+          showToast('Connection problem. Try again.');
+          if (!n.started) friendsPanel();
+        });
         n.peer.on('connection', (conn) => {
           let seat = null;
           conn.on('data', (m) => {
@@ -3312,7 +3357,9 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
         const n = net = { host: false, peer: new window.Peer(), started: false };
         const lost = (msg) => { if (net !== n) return; showLobby(); $('panelModal').classList.add('hidden'); showToast(msg); };
         n.peer.on('error', () => lost('Couldn’t reach that room'));
+        setTimeout(() => { if (net === n && !(n.conn && n.conn.open)) lost('Couldn’t connect. Check the code, or try another network.'); }, 20000);
         n.peer.on('open', () => {
+          if (n.conn) return;
           n.conn = n.peer.connect(`don13-${room}`, { reliable: true });
           n.conn.on('open', () => {
             send({ t: 'join', ...me });
