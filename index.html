@@ -1206,7 +1206,10 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
           const sorted = legal.slice().sort((a, b) => a.rank - b.rank);
           return Math.random() < 0.5 ? sorted[0] : sorted[sorted.length - 1];
         }
-        const style = daily ? null : cpuStyle[seat];
+        const level = difficulty();
+        if (level === 'hard') return hardCard(seat, legal.slice());
+        const style = cpuStyle[seat];
+        if (level === 'normal') return styledCard(seat, legal.slice(), style === 'Risky' ? 'Risky' : 'Sharp');
         if (style) return styledCard(seat, legal.slice(), style);
 
         if (state.currentTrick.length === 0) {
@@ -1712,6 +1715,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
         renderAll();
 
         state.seen = [];
+        state.voids = {};
         state.streakThem = 0;
         state.streakUs = 0;
         state.crown = state.twist === 'hall' ? createDeck()[Math.floor(Math.random() * 52)].id : null;
@@ -1843,6 +1847,8 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
       }
 
       function commitCardPlay(seat, card) {
+        const led = state.currentTrick[0]?.card.suit;
+        if (led && card.suit !== led) (state.voids = state.voids || {})[seat + led] = true;
         if (state.phase !== 'playing' || state.isResolvingTrick || isGlidingCard || state.matchOver) return;
         const hand = state.hands[seat] || [];
         const idx = hand.findIndex((c) => c.id === card.id);
@@ -2620,7 +2626,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
 
       function showVersus(t, done) {
         const face = (s) => document.querySelector(`#seat-${s} .avatar`).innerHTML;
-        const player = (s, name) => `<div class="vs-p">${face(s)}${name}<br><small>${cpuStyle[s] || ''}</small></div>`;
+        const player = (s, name) => `<div class="vs-p">${face(s)}${name}<br><small>${difficulty() === 'easy' ? cpuStyle[s] || '' : difficulty() === 'hard' ? 'Hard' : 'Normal'}</small></div>`;
         const el = document.createElement('div');
         el.className = 'versus';
         el.innerHTML = `<div class="vs-team top">${player('south', 'You')}${player('north', cpuNames.north)}</div>
@@ -2734,6 +2740,46 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
           winners.sort((a, b) => pts(b) - pts(a) || a.rank - b.rank);
           return winners[0];
         }
+        return legal.sort(cheap)[0];
+      }
+
+      const DIFFICULTY = { practice: 'easy', kitchen: 'normal', snug: 'normal', parlour: 'hard', hall: 'hard' };
+      const difficulty = () => (daily || state.cup ? 'hard' : activeTable ? DIFFICULTY[activeTable.id] : 'normal');
+
+      // Counts cards and remembers who ran out of a suit. Never looks at other hands.
+      function hardCard(seat, legal) {
+        const trump = state.trumpSuit;
+        const trick = state.currentTrick;
+        const pts = (c) => cardPoints(c, trump);
+        const gone = new Set([...(state.seen || []), ...state.hands[seat].map((c) => c.id)]);
+        const unseen = createDeck().filter((c) => !gone.has(c.id));
+        const isVoid = (who, suit) => Boolean(state.voids && state.voids[who + suit]);
+        const waiting = [];
+        for (let who = nextSeat(seat), n = 3 - trick.length; n > 0; who = nextSeat(who), n -= 1) {
+          if (isTeamUs(who) !== isTeamUs(seat)) waiting.push(who);
+        }
+        const beatable = (card, lead) => waiting.some((who) => unseen.some((u) => !isVoid(who, u.suit)
+          && (u.suit === lead || (u.suit === trump && isVoid(who, lead)))
+          && cardPower(u, lead, trump) > cardPower(card, lead, trump)));
+        const cheap = (a, b) => pts(a) - pts(b) || (a.suit === trump) - (b.suit === trump) || a.rank - b.rank;
+        const rich = (a, b) => pts(b) - pts(a) || a.rank - b.rank;
+
+        if (!trick.length) {
+          const sure = legal.filter((c) => !beatable(c, c.suit)).sort(rich);
+          const side = sure.find((c) => c.suit !== trump);
+          if (side) return side;
+          if (sure.length && legal.filter((c) => c.suit === trump).length >= 4) return sure[sure.length - 1];
+          return legal.slice().sort(cheap)[0];
+        }
+        const lead = trick[0].card.suit;
+        const best = determineTrickWinner(trick, trump);
+        const partner = isTeamUs(best.seat) === isTeamUs(seat);
+        if (partner && !beatable(best.card, lead)) return legal.sort(rich)[0];
+        const winners = legal.filter((c) => cardPower(c, lead, trump) > cardPower(best.card, lead, trump));
+        const atStake = trickPoints(trick, trump);
+        const sure = winners.filter((c) => !beatable(c, lead)).sort(rich);
+        if (sure.length && atStake + pts(sure[0]) > (partner ? 4 : 0)) return sure[0];
+        if (!partner && winners.length && atStake >= 9) return winners.sort((a, b) => cardPower(b, lead, trump) - cardPower(a, lead, trump))[0];
         return legal.sort(cheap)[0];
       }
 
@@ -3019,6 +3065,13 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
       }
       function startDaily() {
         unlockAudioSilent();
+        if (profile.deal && profile.deal.date === today()) {
+          if (profile.deal.score === null) resume(); // carry on an unfinished attempt
+          if (!daily) showDaily();
+          return;
+        }
+        profile.deal = { date: today(), score: null };
+        save();
         rollOpponents();
         daily = true;
         activeTable = null;
@@ -3030,17 +3083,43 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
       function finishDaily() {
         state.matchOver = true;
         clearSave();
-        const date = today();
-        if (!profile.deal || profile.deal.date !== date) { profile.deal = { date, score: state.scoreUs }; save(); }
+        const date = profile.deal ? profile.deal.date : today();
+        const stats = profile.dealStats || { played: 0, streak: 0, best: 0, last: '' };
+        if (stats.last !== date) {
+          const before = new Date(`${date}T12:00`);
+          before.setDate(before.getDate() - 1);
+          stats.streak = stats.last === before.toLocaleDateString('en-CA') ? stats.streak + 1 : 1;
+          stats.played += 1;
+          stats.best = Math.max(stats.best, state.scoreUs);
+          stats.last = date;
+          profile.dealStats = stats;
+          profile.deal = { date, score: state.scoreUs };
+          save();
+        }
         unlock('deal');
-        $('summaryTitle').textContent = 'Daily deal done';
-        $('summaryBody').innerHTML = tally(state.scoreUs, state.scoreThem, 'this hand') + `<p style="text-align:center">Today’s first score: <b>${profile.deal.score}</b></p>`;
-        const actions = $('summaryActions');
-        actions.innerHTML = '<button type="button" class="btn">Lobby</button><button type="button" class="btn btn-primary">Share</button>';
-        actions.children[0].onclick = showLobby;
-        actions.children[1].onclick = () => shareResult(`Daily deal ${date}`, `${profile.deal.score} points`);
-        $('summaryModal').classList.remove('hidden');
-        renderHud();
+        showLobby();
+        showDaily();
+      }
+
+      function showDaily() {
+        const { date, score } = profile.deal;
+        const stats = profile.dealStats || { played: 0, streak: 0, best: 0 };
+        const done = score !== null;
+        $('panelTitle').textContent = 'Daily deal';
+        $('panelBody').innerHTML = `<p style="text-align:center">${done ? 'Today’s score' : 'You left today’s deal, so there’s no score.'}<br><b style="font-size:56px">${done ? score : '–'}</b></p>`
+          + [['Days played', stats.played], ['Day streak', stats.streak], ['Best score', stats.best]].map(([k, v]) => `<div class="stat-row"><span>${k}</span><b>${v}</b></div>`).join('')
+          + '<p style="text-align:center">Next deal in <b id="nextDeal"></b></p>'
+          + (done ? '<button type="button" class="btn btn-primary wide" id="dealShare">Share my score</button>' : '');
+        if (done) $('dealShare').onclick = () => shareResult(`Daily deal ${date}`, `${score} points`);
+        const tick = () => {
+          const el = $('nextDeal');
+          if (!el) return;
+          const left = Math.max(0, Math.floor((new Date().setHours(24, 0, 0, 0) - Date.now()) / 1000));
+          el.textContent = left && date === today() ? [left / 3600, (left / 60) % 60, left % 60].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':') : 'now';
+          setTimeout(tick, 1000);
+        };
+        tick();
+        $('panelModal').classList.remove('hidden');
       }
 
       function shareResult(title, score) {
