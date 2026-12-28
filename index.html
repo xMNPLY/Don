@@ -3162,7 +3162,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
         write(daily ? `Daily deal · ${new Date().toLocaleDateString('en-IE', { day: 'numeric', month: 'long' })}` : title, 645, 54, '#fff');
         write(score, 790, 130, '#9dff6a');
         write('Can you beat it?', 868, 46, '#ffd23f');
-        write(location.host, 1000, 42, '#cfe2ff');
+        write(location.host.replace(/^www\./, ''), 1000, 42, '#cfe2ff');
         c.toBlob((blob) => {
           const file = new File([blob], 'don-result.png', { type: 'image/png' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
