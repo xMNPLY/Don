@@ -533,6 +533,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
         <div class="trump-sub">Check your hand below. Trick 1 must open with a trump.</div>
         <div id="trumpButtons" class="trump-grid"></div>
       </div>
+      <div id="coach" class="hidden" role="status" style="text-align:center;font:700 14px system-ui;color:#fff;background:#061538;border-radius:10px;padding:6px 10px;margin:2px 8px"></div>
       <div class="hand-header"><button type="button" id="btnHint" class="chip hidden">💡 Hint</button><span id="handHint"></span></div>
       <div id="hand-south" class="hand"></div>
     </section>
@@ -1310,6 +1311,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
       }
 
       function renderHud() {
+        renderCoach();
         renderTwist();
         document.body.classList.toggle('hide', Boolean(hot && (state.turnSeat !== 'south' || state.phase === 'dealing' || hot.names.south !== hot.holder)));
         renderTracker();
@@ -1466,7 +1468,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
         } else {
           hintEl.textContent = '';
         }
-        $('btnHint').classList.toggle('hidden', !(state.twist === 'practice' && isHumanTurn()));
+        $('btnHint').classList.toggle('hidden', !(activeTable && activeTable.id === 'practice' && isHumanTurn()));
       }
 
       function renderTrumpPicker() {
@@ -2720,6 +2722,7 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
           $('menuModal').classList.remove('hidden');
         });
         $('btnMenu').addEventListener('click', () => $('btnRestart').classList.remove('hidden'));
+        if (profile.classic === undefined) profile.classic = true; // twists are opt-in
         showLobby();
         showSplash();
         $('btnFriends').addEventListener('click', () => { unlockAudioSilent(); friendsPanel(); });
@@ -2996,6 +2999,25 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
       };
       const curtain = () => state.twist === 'parlour' && state.trickNumber >= 6 && state.trickNumber <= 8 && state.currentTrick.length > 0 && state.currentTrick.length < 4;
 
+      function renderCoach() {
+        const el = $('coach');
+        const on = activeTable && activeTable.id === 'practice' && isHumanTurn();
+        el.classList.toggle('hidden', !on);
+        if (!on) return;
+        const trick = state.currentTrick;
+        const trumps = `${SUIT_NAME[state.trumpSuit]} ${SUIT_SYMBOL[state.trumpSuit]}`;
+        let text = `You go first. Tap a raised card. Trumps are ${trumps}.`;
+        if (trick.length) {
+          const lead = trick[0].card.suit;
+          const best = determineTrickWinner(trick, state.trumpSuit);
+          text = state.hands.south.some((c) => c.suit === lead)
+            ? `${SUIT_NAME[lead]} ${SUIT_SYMBOL[lead]} came first, so you must play that suit.`
+            : `You have no ${SUIT_NAME[lead]}, so play anything. A trump (${trumps}) beats other suits.`;
+          text += isTeamUs(best.seat) ? ' Your partner is winning: add a 9 or 5 if you can.' : ' The other team is winning: beat them, or throw a card worth nothing.';
+        }
+        el.textContent = `${text} Tap a card twice if it only lifts.`;
+      }
+
       function renderTwist() {
         const el = $('twistChip');
         let text = '';
@@ -3065,33 +3087,6 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
         }
       }
 
-      const PRACTICE = [
-        ['Clubs were led. Trumps are hearts. Play a legal card.', [[13,'clubs']], [[4,'clubs'],[14,'hearts'],[9,'spades']], 0, 'You have a club, so you must follow suit.'],
-        ['A spade was led and you have none. Hearts are trumps. Win the trick.', [[14,'spades']], [[2,'hearts'],[13,'diamonds'],[12,'clubs']], 0, 'Any trump beats every other suit, even an ace.'],
-        ['Your partner’s ace is winning. Feed them points.', [[14,'diamonds'],[3,'diamonds']], [[2,'diamonds'],[9,'diamonds'],[7,'diamonds']], 1, 'The 9 is worth 9 points, and your team takes it.']
-      ];
-      function practice(i, el, done) {
-        const [ask, table, hand, right, why] = PRACTICE[i];
-        el.innerHTML = `<div class="modal-card"><h2>Practice ${i + 1} of ${PRACTICE.length}</h2><p>${ask}</p><div class="tut-cards"></div><p style="min-height:0;text-align:center">Your hand</p><div class="tut-cards"></div><p id="prMsg" style="min-height:44px"></p><div class="tut-row"><button class="btn">Skip</button></div></div>`;
-        const [top, mine] = el.querySelectorAll('.tut-cards');
-        const make = ([rank, suit]) => createCardFaceEl({ id: `${rank}-${suit}`, rank, suit }, false);
-        table.forEach((c) => top.appendChild(make(c)));
-        el.querySelector('.btn').onclick = done;
-        let solved = false;
-        hand.forEach((c, k) => {
-          const face = make(c);
-          mine.appendChild(face);
-          face.onclick = () => {
-            if (solved) return;
-            solved = k === right;
-            el.querySelector('#prMsg').textContent = solved ? `Yes. ${why}` : 'Not that one. Try again.';
-            if (!solved) return;
-            const next = el.querySelector('.btn');
-            next.textContent = i + 1 < PRACTICE.length ? 'Next' : 'Finish';
-            next.onclick = () => (i + 1 < PRACTICE.length ? practice(i + 1, el, done) : done());
-          };
-        });
-      }
 
       let wasMine = false;
       let daily = false;
@@ -3311,12 +3306,15 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
       // TUTORIAL
       // =====================================================================
       const TUTORIAL = [
-        ['Welcome to Don', 'Four players, two teams. Your partner sits opposite you. You can’t tell each other what you hold.', []],
-        ['The 2♦ picks trumps', 'Everyone gets 13 cards. Whoever holds the 2♦ chooses the trump suit and leads first. That first card must be a trump if they have one.', [[2, 'diamonds']]],
-        ['Follow suit', 'Play the suit that was led if you can. If you can’t, play anything, including a trump. Raised cards are the ones you’re allowed to play.', [[13, 'clubs'], [4, 'clubs']]],
-        ['Winning a trick', 'The highest trump wins. With no trump, the highest card of the led suit wins. Aces are high. The winner leads next.', [[14, 'spades'], [10, 'spades']]],
-        ['Where the points are', 'A 9 is worth 9 and a 5 is worth 5, doubled in trumps. Trump J, Q, K and A are worth 1, 2, 3 and 4. The gold badge shows each card’s points.', [[9, 'hearts'], [5, 'hearts'], [14, 'hearts']]],
-        ['How to win', 'First team to 80 wins. A match is usually 2 rounds, with extra rounds if needed. Feed points to your partner when they’re winning the trick.', []]
+        { title: 'The cards', text: 'Cards come in four families called <b>suits</b>: spades ♠, hearts ♥, clubs ♣ and diamonds ♦. In each suit, 2 is the lowest. Then up to 10, Jack, Queen, King, and <b>Ace is the highest</b>.', show: [[14, 'spades'], [14, 'hearts'], [14, 'clubs'], [14, 'diamonds']] },
+        { title: 'Your team', text: 'Four people play, in two teams. Your <b>partner</b> sits across from you. You win or lose together. The 13 cards you are holding are called your <b>hand</b>.', show: [] },
+        { title: 'What is a trick?', text: 'Each player puts <b>one card</b> in the middle. The best card takes all four. That little round is called a <b>trick</b>.<br>Try it: tap the card that beats the others.', table: [['Left', 6, 'hearts'], ['Partner', 11, 'hearts'], ['Right', 4, 'hearts']], hand: [[3, 'hearts'], [13, 'hearts']], right: 1, yes: 'Your King is the highest, so your team takes the trick.', no: 'That 3 is lower than the Jack. Try the other one.' },
+        { title: 'Copy the suit', text: 'The first card sets the suit. If you have that suit, you <b>must</b> play it.<br>Clubs ♣ came first. Which card can you play?', table: [['Left', 12, 'clubs']], hand: [[14, 'hearts'], [5, 'clubs'], [13, 'spades']], right: 1, yes: 'You have a club, so you have to play it, even though it is low.', no: 'You still have a club, so you must play that.' },
+        { title: 'Trumps beat everything', text: 'One suit is picked as <b>trumps</b>. It is the super suit.<br>Hearts ♥ are trumps. Spades came first and you have none. Win the trick.', table: [['Left', 14, 'spades']], hand: [[13, 'diamonds'], [2, 'hearts'], [12, 'clubs']], right: 1, yes: 'Even the smallest trump beats an Ace of another suit.', no: 'That is not a trump and not a spade, so it cannot win.' },
+        { title: 'Only some cards score', text: 'Winning tricks matters because of the <b>points inside them</b>. A 9 is worth 9 and a 5 is worth 5, <b>doubled</b> in trumps. Trump Jack, Queen, King and Ace are worth 1, 2, 3 and 4. All other cards are worth nothing. The gold number on a card shows its points.', show: [[9, 'spades'], [5, 'clubs'], [3, 'diamonds']] },
+        { title: 'Help your partner', text: 'Your partner’s Ace is winning, and you play last. Which card should you add to the pile?', table: [['Left', 4, 'diamonds'], ['Partner', 14, 'diamonds'], ['Right', 7, 'diamonds']], hand: [[3, 'diamonds'], [9, 'diamonds']], right: 1, yes: 'Your team takes the trick, and your 9 gives you 9 points.', no: 'That is allowed, but it scores nothing. Feed your partner points.' },
+        { title: 'Starting and winning', text: 'Whoever has the <b>2 of diamonds</b> picks trumps and goes first. The winner of each trick goes first next. The first team to <b>80 points</b> wins.', show: [[2, 'diamonds']] },
+        { title: 'You’re ready', text: 'Start at the <b>Practice</b> table. It’s free, and it tells you what you can play on every turn. Stuck? Tap <b>💡 Hint</b>.', show: [] }
       ];
       function tutorial() {
         if ($('tut')) return;
@@ -3325,20 +3323,32 @@ body.hide #hand-south,body.hide #trumpPicker{visibility:hidden}
         el.className = 'modal-backdrop';
         document.body.appendChild(el);
         const close = () => { el.remove(); try { localStorage.setItem('don-tut', '1'); } catch (_) {} };
+        const make = ([rank, suit]) => createCardFaceEl({ id: `${rank}-${suit}`, rank, suit }, false);
         const show = (i) => {
-          const [title, text, cards] = TUTORIAL[i];
+          const step = TUTORIAL[i];
           const last = i === TUTORIAL.length - 1;
-          el.innerHTML = `<div class="modal-card" role="dialog" aria-label="Tutorial"><h2>${title}</h2><p>${text}</p><div class="tut-cards"></div>
+          el.innerHTML = `<div class="modal-card" role="dialog" aria-label="Tutorial" style="max-height:92vh;overflow:auto"><h2>${step.title}</h2><p style="min-height:0">${step.text}</p>
+            <div class="tut-cards" id="tutTable"></div><div class="tut-cards" id="tutHand" style="margin-top:14px"></div><p id="tutMsg" style="min-height:44px"></p>
             <p style="min-height:0;text-align:center">${i + 1} of ${TUTORIAL.length}</p>
             <div class="tut-row"><button class="btn" data-a="skip">Skip tutorial</button>${i ? '<button class="btn" data-a="back">Back</button>' : ''}<button class="btn btn-primary" data-a="next">${last ? 'Start playing' : 'Next'}</button></div></div>`;
-          for (const [rank, suit] of cards) el.querySelector('.tut-cards').appendChild(createCardFaceEl({ id: `tut-${rank}`, rank, suit }, false));
-          el.querySelector('[data-a=skip]').onclick = close;
-          if (last) {
-            const b = document.createElement('button');
-            b.className = 'btn'; b.textContent = 'Try a practice hand';
-            b.onclick = () => practice(0, el, close);
-            el.querySelector('.tut-row').appendChild(b);
+          const table = el.querySelector('#tutTable');
+          for (const c of step.show || []) table.appendChild(make(c));
+          for (const [who, rank, suit] of step.table || []) {
+            const seat = document.createElement('div');
+            seat.style.textAlign = 'center';
+            seat.append(make([rank, suit]), who);
+            table.appendChild(seat);
           }
+          (step.hand || []).forEach((c, k) => {
+            const face = make(c);
+            face.style.cursor = 'pointer';
+            face.onclick = () => {
+              el.querySelector('#tutMsg').textContent = k === step.right ? `✅ ${step.yes}` : step.no;
+              el.querySelectorAll('#tutHand > *').forEach((f) => { f.style.transform = f === face ? 'translateY(-10px)' : ''; });
+            };
+            el.querySelector('#tutHand').appendChild(face);
+          });
+          el.querySelector('[data-a=skip]').onclick = close;
           el.querySelector('[data-a=next]').onclick = () => (last ? close() : show(i + 1));
           if (i) el.querySelector('[data-a=back]').onclick = () => show(i - 1);
         };
